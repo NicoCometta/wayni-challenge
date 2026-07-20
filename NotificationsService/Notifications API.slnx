@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Notifications.Application.Test/Notifications.Application.Test.csproj" Id="ded90224-d001-4c78-972f-730f8899c64a" />
+  <Project Path="Notifications.Application/Notifications.Application.csproj" Id="6f0a0eec-787f-41aa-8c0b-8d4c9b3b82ca" />
+  <Project Path="Notifications.Domain/Notifications.Domain.csproj" Id="9a155674-e1a6-46cf-8f6e-d5c3c00a0f13" />
+  <Project Path="Notifications.Infrastructure.API/Notifications.Infrastructure.API.csproj" />
+  <Project Path="Notifications.Infrastructure/Notifications.Infrastructure.csproj" Id="5f74cfb3-9b7a-4707-8447-14e877a8f9b5" />
+</Solution>

@@ -1,0 +1,6 @@
+@Financial.Infrastructure.API_HostAddress = http://localhost:5249
+
+GET {{Financial.Infrastructure.API_HostAddress}}/example/
+Accept: application/json
+
+###

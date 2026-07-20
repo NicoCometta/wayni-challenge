@@ -1,0 +1,166 @@
+
+## Comprehensive .gitignore for .NET, Visual Studio and common tools
+## Based on GitHub's VisualStudio and Dotnet templates
+## Keeps build outputs, IDE caches, user-specific and OS files out of git
+
+# --------------------
+# Build results
+# --------------------
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+out/
+artifacts/
+*_PublishedFiles/
+
+# Logs
+[Ll]og/
+[Ll]ogs/
+*.log
+*.tlog
+
+# MSBuild binary / structured log
+*.binlog
+
+# --------------------
+# .NET / NuGet
+# --------------------
+project.lock.json
+project.fragment.lock.json
+.nuget/packages/
+packages/
+*.nupkg
+*.snupkg
+
+# Dotnet publish output
+publish/
+
+# Local NuGet config and credentials
+.nuget/NuGet.Config
+
+# --------------------
+# Visual Studio
+# --------------------
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vcxproj.user
+*.dbmdl
+*.opendb
+
+# IIS Express
+/.vs/**/applicationhost.config
+/.vs/**/config/
+
+# Visual Studio profiler
+*.vsp
+*.vspx
+*.sap
+
+# Team Foundation Server
+_ReSharper.Caches
+
+# --------------------
+# JetBrains / Rider
+# --------------------
+.idea/
+*.sln.iml
+_ReSharper*/
+*.DotSettings.user
+.cache/
+
+# --------------------
+# VS Code
+# --------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# --------------------
+# Test results / coverage
+# --------------------
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+TestResult.xml
+nunit-*.xml
+*.VisualState.xml
+
+# --------------------
+# Azure / Functions
+# --------------------
+local.settings.json
+appsettings.Local.json
+appsettings.*.Local.json
+*.Publish.xml
+
+# --------------------
+# Database
+# --------------------
+*.mdf
+*.ldf
+
+# --------------------
+# Containers / Kubernetes
+# --------------------
+docker-compose.override.yml
+**/docker-compose.override.yml
+*.kubeconfig
+
+# --------------------
+# Node / frontend
+# --------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp.*
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+
+# --------------------
+# OS generated files
+# --------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --------------------
+# Temporary / backup files
+# --------------------
+*~
+*.tmp
+*.temp
+*.bak
+*.swp
+*.~*
+
+# --------------------
+# Misc
+# --------------------
+*.Generated.cs
+*.ps1xml
+*.pfx
+*.key
+.githooks/
+__pycache__/
+*.py[cod]
+
+# Keep this file at repo root to avoid committing artifacts from local development.
+
