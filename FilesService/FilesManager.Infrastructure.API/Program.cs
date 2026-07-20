@@ -1,9 +1,19 @@
-using Template.Domain.Entities;
-using Template.Domain.Persistance;
-using Template.Domain.Persistance.Repositories;
-using Template.Infrastructure.Persistance.Repositories;
+using Amazon;
+using Amazon.DynamoDBv2;
+using Amazon.DynamoDBv2.DataModel;
+using Amazon.S3;
+using Amazon.SQS;
+using FilesManager.Application.Adapters;
+using FilesManager.Application.Adapters.Configs;
+using FilesManager.Application.Services;
+using FilesManager.Domain.Persistance;
+using FilesManager.Domain.Persistance.Repositories;
+using FilesManager.Domain.Services;
+using FilesManager.Infrastructure.ExternalServices;
+using FilesManager.Infrastructure.Persistance.Repositories;
+using File = FilesManager.Domain.Entities.File;
 
-namespace Template.Infrastructure.API
+namespace FilesManager.Infrastructure.API
 {
     public class Program
     {
@@ -17,9 +27,23 @@ namespace Template.Infrastructure.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            builder.Services.AddAWSService<IAmazonS3>();
+            builder.Services.AddAWSService<IAmazonSQS>();
+            builder.Services.AddAWSService<IAmazonDynamoDB>();
+            //builder.Services.AddAWSService<IAmazonSimpleEmailService>();
+
+            builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
+            builder.Services.Configure<AwsSQSService>(builder.Configuration.GetSection("AwsSQSService"));
+            builder.Services.Configure<AwsS3Service>(builder.Configuration.GetSection("AwsS3Service"));
+
             builder.Services.AddDbContext<ApplicationDbContext>();
+            builder.Services.AddScoped<IDynamoDBContext, DynamoDBContext>();
+
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
-            builder.Services.AddScoped<IRepositoryAsync<Example>, ExampleRepository>();
+            builder.Services.AddScoped<IFilesService, FilesService>();
+            builder.Services.AddScoped<IRepositoryAsync<File>, FilesRepository>();
+            builder.Services.AddScoped<ICloudStorageService, S3StorageService>();
+            builder.Services.AddScoped<IEventsPublisher, SQSMessagesService>();
 
             var app = builder.Build();
 

@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
-using Template.Domain.Persistance.Repositories;
+using FilesManager.Domain.Entities;
+using FilesManager.Domain.Persistance.Repositories;
 
-namespace Template.Domain.Persistance
+namespace FilesManager.Domain.Persistance
 {
     public interface IUnitOfWork<T> where T : DbContext
     {

@@ -1,6 +1,6 @@
-﻿using Template.Domain.Entities;
+﻿using FilesManager.Domain.Entities;
 
-namespace Template.Domain.Persistance.Repositories
+namespace FilesManager.Domain.Persistance.Repositories
 {
     public interface IRepository<T> where T : IEntityBase
     {

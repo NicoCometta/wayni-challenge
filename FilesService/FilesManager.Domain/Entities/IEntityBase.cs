@@ -1,4 +1,4 @@
-﻿namespace Template.Domain.Entities
+﻿namespace FilesManager.Domain.Entities
 {
     public interface IEntityBase
     {

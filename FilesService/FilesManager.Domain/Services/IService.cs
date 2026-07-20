@@ -1,6 +1,6 @@
-﻿using Template.Domain.Entities;
+﻿using FilesManager.Domain.Entities;
 
-namespace Template.Domain.Services
+namespace FilesManager.Domain.Services
 {
     public interface IService<T> where T : IEntityBase
     {

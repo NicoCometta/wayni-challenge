@@ -1,31 +1,31 @@
-﻿using Template.Domain.Entities;
-using Template.Domain.Persistance;
+﻿using FilesManager.Domain.Entities;
+using FilesManager.Domain.Persistance;
 
-namespace Template.Domain.Services
+namespace FilesManager.Domain.Services
 {
     public class BaseService<TEntity> : IService<TEntity>
         where TEntity : IEntityBase
     {
-        internal readonly IUnitOfWork<ApplicationDbContext> _unitOfWork;
+        protected readonly IUnitOfWork<ApplicationDbContext> UnitOfWork;
 
         public BaseService(IUnitOfWork<ApplicationDbContext> unitOfWork)
         {
-            _unitOfWork = unitOfWork;
+            UnitOfWork = unitOfWork;
         }
 
         public void Create(TEntity entity)
         {
             if (entity is null)
             {
-                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.")
+                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.");
             }
-            _unitOfWork.Repository<TEntity>().Add(entity);
+            UnitOfWork.Repository<TEntity>().Add(entity);
         }
 
         public void Delete(Guid id)
         {
             var entity = GetById(id);
-            _unitOfWork.Repository<TEntity>().Delete(entity);
+            UnitOfWork.Repository<TEntity>().Delete(entity);
         }
 
         public TEntity GetById(Guid id)
@@ -35,7 +35,7 @@ namespace Template.Domain.Services
                 throw new ArgumentNullException($"The Id is invalid. It's impossible to retrieve the entity.");
             }
 
-            var entity = _unitOfWork.Repository<TEntity>().Get(id);
+            var entity = UnitOfWork.Repository<TEntity>().Get(id);
             if (entity is null)
             {
                 throw new ArgumentNullException($"The entity with Id {id} does not exist. It's impossible to retrieve the entity.");
@@ -52,7 +52,7 @@ namespace Template.Domain.Services
             if (pageSize <= 0)
                 throw new ArgumentOutOfRangeException($"The page size must be greater than zero. It's impossible to retrieve the entities.");
 
-            return _unitOfWork.Repository<TEntity>().GetAll().Skip((pageNumber - 1) * pageSize).Take(pageSize);
+            return UnitOfWork.Repository<TEntity>().GetAll().Skip((pageNumber - 1) * pageSize).Take(pageSize);
         }
 
         public void Update(TEntity entity)
@@ -61,7 +61,7 @@ namespace Template.Domain.Services
             {
                 throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to update the entity.");
             }
-            _unitOfWork.Repository<TEntity>().Update(entity);
+            UnitOfWork.Repository<TEntity>().Update(entity);
         }
     }
 }

@@ -1,11 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
+using FilesManager.Domain.Entities;
 
-namespace Template.Domain.Persistance
+namespace FilesManager.Domain.Persistance
 {
     public class ApplicationDbContext : DbContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
-        public DbSet<Example> Examples { get; set; }
+        public DbSet<Entities.File> Files { get; set; }
     }
 }
