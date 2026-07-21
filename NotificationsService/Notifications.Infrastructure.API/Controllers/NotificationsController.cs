@@ -22,6 +22,7 @@ namespace Notifications.Infrastructure.API.Controllers
         {
             if (page <= 0 || pageSize <= 0)
             {
+                _logger.LogInformation($"Invalid pagination parameters: Page = {page}, PageSize = {pageSize}");
                 return BadRequest("Page and PageSize must be greater than zero.");
             }
 

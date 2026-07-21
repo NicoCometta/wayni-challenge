@@ -1,6 +1,4 @@
-﻿using Financial.Domain.Events;
-
-namespace Financial.Application.Adapters
+﻿namespace Financial.Application.Adapters
 {
     public interface IEventsListener
     {
