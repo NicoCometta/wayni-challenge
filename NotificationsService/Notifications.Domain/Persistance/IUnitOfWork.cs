@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
-using Template.Domain.Persistance.Repositories;
+using Notifications.Domain.Entities;
+using Notifications.Domain.Persistance.Repositories;
 
-namespace Template.Domain.Persistance
+namespace Notifications.Domain.Persistance
 {
     public interface IUnitOfWork<T> where T : DbContext
     {

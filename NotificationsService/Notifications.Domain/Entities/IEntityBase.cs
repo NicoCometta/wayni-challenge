@@ -1,4 +1,4 @@
-﻿namespace Template.Domain.Entities
+﻿namespace Notifications.Domain.Entities
 {
     public interface IEntityBase
     {

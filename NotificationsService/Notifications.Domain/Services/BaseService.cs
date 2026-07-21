@@ -1,7 +1,7 @@
-﻿using Template.Domain.Entities;
-using Template.Domain.Persistance;
+﻿using Notifications.Domain.Entities;
+using Notifications.Domain.Persistance;
 
-namespace Template.Domain.Services
+namespace Notifications.Domain.Services
 {
     public class BaseService<TEntity> : IService<TEntity>
         where TEntity : IEntityBase
@@ -17,7 +17,7 @@ namespace Template.Domain.Services
         {
             if (entity is null)
             {
-                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.")
+                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.");
             }
             _unitOfWork.Repository<TEntity>().Add(entity);
         }

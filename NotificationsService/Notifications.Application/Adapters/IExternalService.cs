@@ -1,4 +1,4 @@
-﻿namespace Template.Application.Adapters
+﻿namespace Notifications.Application.Adapters
 {
     internal interface IExternalService
     {

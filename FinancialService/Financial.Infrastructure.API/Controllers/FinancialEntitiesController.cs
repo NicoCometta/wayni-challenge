@@ -14,7 +14,7 @@ namespace Financial.Infrastructure.API.Controllers
             _service = financialEntitiesService;
         }
 
-        [HttpGet("{cuil}")]
+        [HttpGet]
         public async Task<IActionResult> Get(int page = 1, int pageSize = 10)
         {
             if (page <= 0 || pageSize <= 0)

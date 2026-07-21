@@ -1,9 +1,12 @@
-using Template.Domain.Entities;
-using Template.Domain.Persistance;
-using Template.Domain.Persistance.Repositories;
-using Template.Infrastructure.Persistance.Repositories;
+using Amazon.SimpleEmail;
+using Amazon.SQS;
+using Notifications.Application.Adapters.Configs;
+using Notifications.Domain.Entities;
+using Notifications.Domain.Persistance;
+using Notifications.Domain.Persistance.Repositories;
+using Notifications.Infrastructure.Persistance.Repositories;
 
-namespace Template.Infrastructure.API
+namespace Notifications.Infrastructure.API
 {
     public class Program
     {
@@ -17,9 +20,15 @@ namespace Template.Infrastructure.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            builder.Services.AddAWSService<IAmazonSQS>();
+            builder.Services.AddAWSService<IAmazonSimpleEmailService>();
+
+            builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
+            builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
+
             builder.Services.AddDbContext<ApplicationDbContext>();
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
-            builder.Services.AddScoped<IRepositoryAsync<Example>, ExampleRepository>();
+            builder.Services.AddScoped<IRepositoryAsync<Notification>, ExampleRepository>();
 
             var app = builder.Build();
 

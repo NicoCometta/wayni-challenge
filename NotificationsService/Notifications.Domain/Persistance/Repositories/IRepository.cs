@@ -1,6 +1,6 @@
-﻿using Template.Domain.Entities;
+﻿using Notifications.Domain.Entities;
 
-namespace Template.Domain.Persistance.Repositories
+namespace Notifications.Domain.Persistance.Repositories
 {
     public interface IRepository<T> where T : IEntityBase
     {

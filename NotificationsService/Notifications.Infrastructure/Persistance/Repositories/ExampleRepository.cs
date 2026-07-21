@@ -1,11 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
-using Template.Domain.Persistance;
-using Template.Domain.Persistance.Repositories;
+using Notifications.Domain.Entities;
+using Notifications.Domain.Persistance;
+using Notifications.Domain.Persistance.Repositories;
 
-namespace Template.Infrastructure.Persistance.Repositories
+namespace Notifications.Infrastructure.Persistance.Repositories
 {
-    public class ExampleRepository : IRepositoryAsync<Example>
+    public class ExampleRepository : IRepositoryAsync<Notification>
     {
         private readonly ApplicationDbContext _context;
 
@@ -14,26 +14,26 @@ namespace Template.Infrastructure.Persistance.Repositories
             _context = context;
         }
 
-        public async Task AddAsync(Example entity)
+        public async Task AddAsync(Notification entity)
         {
             await _context.Examples.AddAsync(entity);
         }
 
-        public async Task DeleteAsync(Example entity)
+        public async Task DeleteAsync(Notification entity)
         {
             _context.Examples.Remove(entity);
         }
-        public async Task UpdateAsync(Example entity)
+        public async Task UpdateAsync(Notification entity)
         {
             _context.Examples.Update(entity);
         }
 
-        public Task<IQueryable<Example>> GetAllAsync()
+        public Task<IQueryable<Notification>> GetAllAsync()
         {
             return Task.FromResult(_context.Examples.AsNoTracking().AsQueryable());
         }
 
-        public Task<Example?> GetAsync(Guid id)
+        public Task<Notification?> GetAsync(Guid id)
         {
             return _context.Examples.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         }

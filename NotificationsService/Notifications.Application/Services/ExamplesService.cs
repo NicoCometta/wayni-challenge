@@ -1,10 +1,10 @@
-﻿using Template.Domain.Entities;
-using Template.Domain.Persistance;
-using Template.Domain.Services;
+﻿using Notifications.Domain.Entities;
+using Notifications.Domain.Persistance;
+using Notifications.Domain.Services;
 
-namespace Template.Application.Services
+namespace Notifications.Application.Services
 {
-    public class ExamplesService : BaseService<Example>
+    public class ExamplesService : BaseService<Notification>
     {
         public ExamplesService(IUnitOfWork<ApplicationDbContext> unitOfWork) : base(unitOfWork)
         {

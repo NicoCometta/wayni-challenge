@@ -1,6 +1,6 @@
-﻿using Template.Domain.Entities;
+﻿using Notifications.Domain.Entities;
 
-namespace Template.Domain.Services
+namespace Notifications.Domain.Services
 {
     public interface IService<T> where T : IEntityBase
     {

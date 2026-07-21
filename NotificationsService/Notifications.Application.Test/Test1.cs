@@ -1,4 +1,4 @@
-﻿namespace Template.Application.Test
+﻿namespace Notifications.Application.Test
 {
     [TestClass]
     public sealed class Test1
