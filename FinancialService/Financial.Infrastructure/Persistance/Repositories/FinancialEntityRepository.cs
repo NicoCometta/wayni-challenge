@@ -1,13 +1,11 @@
 ﻿using Financial.Domain.Entities;
 using Financial.Domain.Persistance;
 using Financial.Domain.Persistance.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
 namespace Financial.Infrastructure.Persistance.Repositories
 {
-    public class FinancialEntityRepository : IRepository<FinancialEntity>
+    public class FinancialEntityRepository : IRepositoryAsync<FinancialEntity>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,27 +14,27 @@ namespace Financial.Infrastructure.Persistance.Repositories
             _dbContext = dbContext;
         }
         
-        public FinancialEntity Get(Guid id)
+        public Task<FinancialEntity?> GetAsync(Guid id)
         {
-            return _dbContext.FinancialEntities.Find(id);
+            return _dbContext.FinancialEntities.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
         }
 
-        public IQueryable<FinancialEntity> GetAll()
+        public async Task<IQueryable<FinancialEntity>> GetAllAsync()
         {
-            return _dbContext.FinancialEntities;
+            return _dbContext.FinancialEntities.AsQueryable();
         }
 
-        public void Add(FinancialEntity entity)
+        public Task AddAsync(FinancialEntity entity)
         {
-            _dbContext.FinancialEntities.Add(entity);
+            return _dbContext.FinancialEntities.AddAsync(entity).AsTask();
         }
 
-        public void Update(FinancialEntity entity)
+        public async Task UpdateAsync(FinancialEntity entity)
         {
             _dbContext.FinancialEntities.Update(entity);
         }
 
-        public void Delete(FinancialEntity entity)
+        public async Task DeleteAsync(FinancialEntity entity)
         {
             _dbContext.FinancialEntities.Remove(entity);
         }

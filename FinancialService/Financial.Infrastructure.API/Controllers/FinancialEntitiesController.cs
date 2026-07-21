@@ -15,9 +15,14 @@ namespace Financial.Infrastructure.API.Controllers
         }
 
         [HttpGet("{cuil}")]
-        public async Task<IActionResult> Get(string cuil)
+        public async Task<IActionResult> Get(int page = 1, int pageSize = 10)
         {
-            var financialEntity = await _service.GetFinancialEntityByCuilAsync(cuil);
+            if (page <= 0 || pageSize <= 0)
+            {
+                return BadRequest("Page and PageSize must be greater than zero.");
+            }
+
+            var financialEntity = _service.GetPaginated(page, pageSize);
             if (financialEntity == null)
                 return NotFound();
 
