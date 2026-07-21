@@ -33,8 +33,8 @@ namespace FilesManager.Infrastructure.API
             //builder.Services.AddAWSService<IAmazonSimpleEmailService>();
 
             builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
-            builder.Services.Configure<AwsSQSService>(builder.Configuration.GetSection("AwsSQSService"));
-            builder.Services.Configure<AwsS3Service>(builder.Configuration.GetSection("AwsS3Service"));
+            builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
+            builder.Services.Configure<AwsS3Config>(builder.Configuration.GetSection("AwsS3Service"));
 
             builder.Services.AddDbContext<ApplicationDbContext>();
             builder.Services.AddScoped<IDynamoDBContext, DynamoDBContext>();

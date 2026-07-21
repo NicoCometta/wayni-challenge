@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
+﻿using Financial.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
-namespace Template.Domain.Persistance
+namespace Financial.Domain.Persistance
 {
     public class ApplicationDbContext : DbContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
-        public DbSet<Example> Examples { get; set; }
+        public DbSet<Debtor> Debtors { get; set; }
+        public DbSet<FinancialEntity> FinancialEntities { get; set; }
     }
 }

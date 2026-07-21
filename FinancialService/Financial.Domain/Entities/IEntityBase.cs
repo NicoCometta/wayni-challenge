@@ -1,4 +1,4 @@
-﻿namespace Template.Domain.Entities
+﻿namespace Financial.Domain.Entities
 {
     public interface IEntityBase
     {

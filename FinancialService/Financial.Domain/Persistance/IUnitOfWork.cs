@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
-using Template.Domain.Persistance.Repositories;
+using Financial.Domain.Entities;
+using Financial.Domain.Persistance.Repositories;
 
-namespace Template.Domain.Persistance
+namespace Financial.Domain.Persistance
 {
     public interface IUnitOfWork<T> where T : DbContext
     {

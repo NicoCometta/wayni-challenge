@@ -1,12 +1,12 @@
-﻿using Template.Domain.Entities;
-using Template.Domain.Persistance;
+﻿using Financial.Domain.Entities;
+using Financial.Domain.Persistance;
 
 namespace Template.Domain.Services
 {
     public class BaseService<TEntity> : IService<TEntity>
         where TEntity : IEntityBase
     {
-        internal readonly IUnitOfWork<ApplicationDbContext> _unitOfWork;
+        protected readonly IUnitOfWork<ApplicationDbContext> _unitOfWork;
 
         public BaseService(IUnitOfWork<ApplicationDbContext> unitOfWork)
         {
@@ -17,7 +17,7 @@ namespace Template.Domain.Services
         {
             if (entity is null)
             {
-                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.")
+                throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to create the entity.");
             }
             _unitOfWork.Repository<TEntity>().Add(entity);
         }
@@ -62,6 +62,11 @@ namespace Template.Domain.Services
                 throw new ArgumentNullException($"{nameof(entity)} is null. It's impossible to update the entity.");
             }
             _unitOfWork.Repository<TEntity>().Update(entity);
+        }
+
+        public void SaveChanges()
+        {
+            _unitOfWork.Commit();
         }
     }
 }

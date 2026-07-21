@@ -1,21 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Template.Domain.Entities;
-using Template.Domain.Persistance;
-using Template.Domain.Persistance.Repositories;
+﻿using Financial.Domain.Entities;
+using Financial.Domain.Persistance;
+using Financial.Domain.Persistance.Repositories;
+using Microsoft.EntityFrameworkCore;
 
-namespace Template.Infrastructure.Persistance
+namespace Financial.Infrastructure.Persistance
 {
     public class UnitOfWork : IUnitOfWork<ApplicationDbContext>, IDisposable
     {
         private readonly DbContext _dbContext;
         private readonly Dictionary<Type, IRepository<IEntityBase>> _repositories = new Dictionary<Type, IRepository<IEntityBase>>();
 
-        public IRepository<Example> Examples { get; set; }
-        
-        public UnitOfWork(ApplicationDbContext context, IRepository<Example> exampleRepository)
+        public UnitOfWork(ApplicationDbContext context, IRepository<Debtor> debtorRepository)
         {
             _dbContext = context;
-            AddToDictionary<Example>(exampleRepository);
+            AddToDictionary<Debtor>(debtorRepository);
         }
 
         public IRepository<T> Repository<T>() where T : IEntityBase

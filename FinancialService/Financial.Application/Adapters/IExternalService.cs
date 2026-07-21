@@ -1,6 +1,6 @@
-﻿namespace Template.Application.Adapters
+﻿namespace Financial.Application.Adapters
 {
-    internal interface IExternalService
+    public interface IExternalService
     {
     }
 }

@@ -1,4 +1,4 @@
-﻿using Template.Domain.Entities;
+﻿using Financial.Domain.Entities;
 
 namespace Template.Domain.Services
 {
@@ -9,5 +9,6 @@ namespace Template.Domain.Services
         void Create(T entity);
         void Update(T entity);
         void Delete(Guid id);
+        void SaveChanges();
     }
 }

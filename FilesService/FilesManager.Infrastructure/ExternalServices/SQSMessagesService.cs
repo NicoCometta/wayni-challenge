@@ -9,9 +9,9 @@ namespace FilesManager.Infrastructure.ExternalServices
     public class SQSMessagesService : IEventsPublisher
     {
         private readonly IAmazonSQS _sqsClient;
-        private readonly IOptions<AwsSQSService> _configurations;
+        private readonly IOptions<AwsSQSConfig> _configurations;
 
-        public SQSMessagesService(IAmazonSQS sqsClient, IOptions<AwsSQSService> configurations)
+        public SQSMessagesService(IAmazonSQS sqsClient, IOptions<AwsSQSConfig> configurations)
         {
             _sqsClient = sqsClient;
             _configurations = configurations;

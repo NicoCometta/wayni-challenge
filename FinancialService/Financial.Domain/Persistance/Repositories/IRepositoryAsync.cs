@@ -1,6 +1,6 @@
-﻿using Template.Domain.Entities;
+﻿using Financial.Domain.Entities;
 
-namespace Template.Domain.Persistance.Repositories
+namespace Financial.Domain.Persistance.Repositories
 {
     public interface IRepositoryAsync<T> where T : IEntityBase
     {
