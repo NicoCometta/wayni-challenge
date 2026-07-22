@@ -18,6 +18,8 @@ namespace Template.Infrastructure.API.Controllers
         [HttpPost(Name = "UploadFile")]
         public async Task<IActionResult> Upload(string userMail, IFormFile file)
         {
+            _logger.LogInformation($"Uploading file for user: {userMail}, FileName: {file.FileName}");
+
             await _service.UploadAsync(userMail, file);
             return Ok();
         }

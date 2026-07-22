@@ -5,37 +5,37 @@ using Notifications.Domain.Persistance.Repositories;
 
 namespace Notifications.Infrastructure.Persistance.Repositories
 {
-    public class ExampleRepository : IRepositoryAsync<Notification>
+    public class NotificationsRepository : IRepositoryAsync<Notification>
     {
         private readonly ApplicationDbContext _context;
 
-        public ExampleRepository(ApplicationDbContext context)
+        public NotificationsRepository(ApplicationDbContext context)
         {
             _context = context;
         }
 
         public async Task AddAsync(Notification entity)
         {
-            await _context.Examples.AddAsync(entity);
+            await _context.Notifications.AddAsync(entity);
         }
 
         public async Task DeleteAsync(Notification entity)
         {
-            _context.Examples.Remove(entity);
+            _context.Notifications.Remove(entity);
         }
         public async Task UpdateAsync(Notification entity)
         {
-            _context.Examples.Update(entity);
+            _context.Notifications.Update(entity);
         }
 
         public Task<IQueryable<Notification>> GetAllAsync()
         {
-            return Task.FromResult(_context.Examples.AsNoTracking().AsQueryable());
+            return Task.FromResult(_context.Notifications.AsNoTracking().AsQueryable());
         }
 
         public Task<Notification?> GetAsync(Guid id)
         {
-            return _context.Examples.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
+            return _context.Notifications.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id);
         }
     }
 }

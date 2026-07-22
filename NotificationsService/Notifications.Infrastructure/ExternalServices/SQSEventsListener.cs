@@ -1,12 +1,14 @@
 ﻿using Amazon.SQS;
 using Amazon.SQS.Model;
-using Notifications.Application.Adapters;
-using Notifications.Application.Adapters.Configs;
-using Notifications.Application.Services.Events;
-using Notifications.Domain.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Notifications.Application.Adapters;
+using Notifications.Application.Adapters.Configs;
+using Notifications.Application.Services;
+using Notifications.Application.Services.Events;
+using Notifications.Domain.Services;
 
 namespace Notifications.Infrastructure.ExternalServices
 {
@@ -15,14 +17,16 @@ namespace Notifications.Infrastructure.ExternalServices
         private readonly ILogger<SQSEventsListener> _logger;
         private readonly IAmazonSQS _sqsClient;
         private readonly IOptions<AwsSQSConfig> _sqsSettings;
-        private readonly INotificationsService _notificationsService;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public SQSEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, INotificationsService notificationsService, ILogger<SQSEventsListener> logger)
+        public SQSEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options,
+            IServiceScopeFactory scopeFactory,
+            ILogger<SQSEventsListener> logger)
         {
             _sqsClient = amazonSQS;
             _sqsSettings = options;
-            _notificationsService = notificationsService;
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -55,7 +59,7 @@ namespace Notifications.Infrastructure.ExternalServices
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error while processing SQS messages.");
-                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken); // Wait before retrying
+                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
                 }
             }
         }
@@ -73,7 +77,13 @@ namespace Notifications.Infrastructure.ExternalServices
                     return;
                 }
 
-                await _notificationsService.SendEmailAsync(processedFileEvent, stoppingToken);
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var notificationsService = scope.ServiceProvider.GetRequiredService<INotificationsService>();
+
+                    await notificationsService.SendEmailAsync(processedFileEvent, stoppingToken);
+                }
+                
             }
             catch (Exception ex)
             {

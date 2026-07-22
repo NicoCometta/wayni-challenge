@@ -35,6 +35,7 @@ namespace Notifications.Application.Services
                 throw new ArgumentException("Invalid event type", nameof(processedFileEvent));
             }
 
+            _logger.LogInformation($"Preparing to send email for file {@event.FileName} to {@event.UserMail}.");
             var sendRequest = new Amazon.SimpleEmail.Model.SendEmailRequest
             {
                 Source = _sesSettings.SenderEmail,
@@ -52,6 +53,7 @@ namespace Notifications.Application.Services
                 }
             };
 
+            _logger.LogInformation($"Sending email to {@event.UserMail} for file {@event.FileName}.");
             await _sesClient.SendEmailAsync(sendRequest, stoppingToken);
 
             var notification = new Notification
@@ -63,6 +65,7 @@ namespace Notifications.Application.Services
                 CreatedAt = DateTime.UtcNow
             };
             
+            _logger.LogInformation($"Creating notification record for {@event.UserMail}.");
             base.Create(notification);
         }
 

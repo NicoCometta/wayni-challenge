@@ -4,7 +4,7 @@
     {
         public string BucketName { get; set; } = string.Empty;
         public string BucketRegion { get; set; } = string.Empty;
-        public string SenderEmail { get; internal set; }
-        public string RecipientEmail { get; internal set; }
+        public string SenderEmail { get; internal set; } = string.Empty;
+        public string RecipientEmail { get; internal set; } = string.Empty;
     }
 }

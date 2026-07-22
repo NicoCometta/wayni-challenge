@@ -1,6 +1,6 @@
 ﻿using Financial.Domain.Entities;
 
-namespace Template.Domain.Services
+namespace Financial.Domain.Services
 {
     public interface IService<T> where T : IEntityBase
     {

@@ -4,24 +4,25 @@ using Financial.Application.Adapters;
 using Financial.Application.Adapters.Configs;
 using Financial.Application.Services.Events;
 using Financial.Domain.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Financial.Infrastructure.ExternalServices
 {
-    public class SQSEventsListener : BackgroundService, IEventsListener
+    public class SQSFileUploadedEventsListener : BackgroundService, IEventsListener
     {
-        private readonly ILogger<SQSEventsListener> _logger;
+        private readonly ILogger<SQSFileUploadedEventsListener> _logger;
         private readonly IAmazonSQS _sqsClient;
-        private readonly IOptions<AwsSQSConfig> _sqsSettings;
-        private readonly IDebtorService _debtorService;
+        private readonly AwsSQSConfig _awsSQSConfig;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public SQSEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IDebtorService debtorService, ILogger<SQSEventsListener> logger)
+        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IServiceScopeFactory scopeFactory, ILogger<SQSFileUploadedEventsListener> logger)
         {
             _sqsClient = amazonSQS;
-            _sqsSettings = options;
-            _debtorService = debtorService;
+            _awsSQSConfig = options.Value;
+            _scopeFactory = scopeFactory;
             _logger = logger;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,7 +31,7 @@ namespace Financial.Infrastructure.ExternalServices
             {
                 try
                 {
-                    var queueUrl = _sqsSettings.Value.QueueUrl;
+                    var queueUrl = await GetQueueUrlAsync();
                     var receiveMessageRequest = new Amazon.SQS.Model.ReceiveMessageRequest
                     {
                         QueueUrl = queueUrl,
@@ -72,13 +73,25 @@ namespace Financial.Infrastructure.ExternalServices
                     return;
                 }
 
-                await _debtorService.ProcessFileUploadedEventAsync(fileUploadedEvent, stoppingToken);
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var debtorService = scope.ServiceProvider.GetRequiredService<IDebtorService>();
+
+                    await debtorService.ProcessFileUploadedEventAsync(fileUploadedEvent, stoppingToken);
+                }
+                
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error processing message: {message.MessageId}");
                 throw;
             }
+        }
+
+        private async Task<string> GetQueueUrlAsync()
+        {
+            var response = await _sqsClient.GetQueueUrlAsync(_awsSQSConfig.UploadedQueueName);
+            return response.QueueUrl;
         }
     }
 }

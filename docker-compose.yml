@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  localstack:
+    image: localstack/localstack:1.4
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,ses
+      - DEBUG=1
+      - DEFAULT_REGION=${AWS_REGION}
+    volumes:
+      - localstack_data:/var/lib/localstack
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  localstack-init:
+    image: localstack/localstack:1.4
+    depends_on:
+      - localstack
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET=${S3_BUCKET}
+      - SQS_QUEUE_FILE_UPLOADED=${SQS_QUEUE_FILE_UPLOADED}
+      - SQS_QUEUE_FILE_PROCESSED=${SQS_QUEUE_FILE_PROCESSED}
+      - SES_EMAIL=${SES_EMAIL}
+    entrypoint: ["/bin/sh", "-c", "until awslocal s3 ls; do sleep 1; done; awslocal s3 mb s3://${S3_BUCKET} || true; awslocal sqs create-queue --queue-name ${SQS_QUEUE_FILE_UPLOADED} || true; awslocal sqs create-queue --queue-name ${SQS_QUEUE_FILE_PROCESSED} || true; awslocal ses verify-email-identity --email-address ${SES_EMAIL} || true; echo 'Init done'" ]
+
+  files-service:
+    build:
+      context: ./FilesService/FilesManager.Infrastructure.API
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - AWS_REGION=${AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - S3_BUCKET=${S3_BUCKET}
+      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE}
+      - SQS_QUEUE_FILE_UPLOADED=${SQS_QUEUE_FILE_UPLOADED}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - localstack
+
+  financial-service:
+    build:
+      context: ./FinancialService/Financial.Infrastructure.API
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - AWS_REGION=${AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - S3_BUCKET=${S3_BUCKET}
+      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE}
+      - SQS_QUEUE_FILE_UPLOADED=${SQS_QUEUE_FILE_UPLOADED}
+      - SQS_QUEUE_FILE_PROCESSED=${SQS_QUEUE_FILE_PROCESSED}
+      - POSTGRES_HOST=${POSTGRES_HOST}
+      - POSTGRES_PORT=${POSTGRES_PORT}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notifications-service:
+    build:
+      context: ./NotificationsService/Notifications.Infrastructure.API
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - AWS_REGION=${AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - SES_EMAIL=${SES_EMAIL}
+    ports:
+      - "5002:5002"
+    depends_on:
+      - localstack
+
+volumes:
+  localstack_data:
+  pgdata:

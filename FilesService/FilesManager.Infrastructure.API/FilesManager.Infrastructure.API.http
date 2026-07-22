@@ -1,6 +1,5 @@
 @FilesManager.Infrastructure.API_HostAddress = http://localhost:5249
 
-GET {{FilesManager.Infrastructure.API_HostAddress}}/example/
+POST {{FilesManager.Infrastructure.API_HostAddress}}/Files/
 Accept: application/json
-
-###
+Content-Type: application/json

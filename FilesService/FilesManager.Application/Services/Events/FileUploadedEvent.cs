@@ -1,6 +1,6 @@
 ﻿using FilesManager.Domain.Events;
 
-namespace FilesManager.Application.Services
+namespace FilesManager.Application.Services.Events
 {
     public class FileUploadedEvent : IEvent
     {

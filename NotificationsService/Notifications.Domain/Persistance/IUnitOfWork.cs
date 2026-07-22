@@ -6,7 +6,7 @@ namespace Notifications.Domain.Persistance
 {
     public interface IUnitOfWork<T> where T : DbContext
     {
-        IRepository<TEntity> Repository<TEntity>() where TEntity : IEntityBase;
+        IRepositoryAsync<TEntity> Repository<TEntity>() where TEntity : IEntityBase;
         void Commit();
         Task<int> CommitAsync();
     }
