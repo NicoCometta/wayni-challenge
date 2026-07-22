@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using FilesManager.Domain.Entities;
 
 namespace FilesManager.Domain.Persistance
 {

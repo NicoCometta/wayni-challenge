@@ -16,7 +16,7 @@ namespace Notifications.Infrastructure.Persistance
             AddToDictionary<Notification>(notificationsRepository);
         }
 
-        public IRepository<T> Repository<T>() where T : IEntityBase
+        public IRepositoryAsync<T> Repository<T>() where T : IEntityBase
         {
             var type = typeof(T);
             if (!_repositories.ContainsKey(type))
@@ -24,7 +24,7 @@ namespace Notifications.Infrastructure.Persistance
                 throw new InvalidOperationException($"No repository found for type {type.Name}. Please ensure that the repository is registered in the UnitOfWork.");
             }
 
-            return _repositories[type] as IRepository<T> ?? throw new InvalidOperationException($"The repository for type {type.Name} could not be cast to the expected type.");
+            return _repositories[type] as IRepositoryAsync<T> ?? throw new InvalidOperationException($"The repository for type {type.Name} could not be cast to the expected type.");
         }
 
         public void Commit()

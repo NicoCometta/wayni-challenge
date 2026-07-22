@@ -1,8 +1,7 @@
+using Amazon.S3;
 using Amazon.SimpleEmail;
 using Amazon.SQS;
 using Microsoft.OpenApi;
-using Notifications.Application.Adapters;
-using Notifications.Application.Adapters.Configs;
 using Notifications.Application.Services;
 using Notifications.Domain.Entities;
 using Notifications.Domain.Persistance;
@@ -36,11 +35,61 @@ namespace Notifications.Infrastructure.API
                 });
             });
 
-            builder.Services.AddAWSService<IAmazonSQS>();
-            builder.Services.AddAWSService<IAmazonSimpleEmailService>();
+            var awsOptions = builder.Configuration.GetAWSOptions();
 
-            builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
-            builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
+            builder.Services.AddDefaultAWSOptions(awsOptions);
+
+            // Configuración explícita para S3
+            builder.Services.AddSingleton<IAmazonS3>(sp =>
+            {
+                var config = new AmazonS3Config
+                {
+                    ServiceURL = builder.Configuration["AWS_ENDPOINT"],
+                    UseHttp = true,
+                    ForcePathStyle = true
+                };
+
+                return new AmazonS3Client(
+                    builder.Configuration["AWS_ACCESS_KEY_ID"],
+                    builder.Configuration["AWS_SECRET_ACCESS_KEY"],
+                    config
+                );
+            });
+
+            // Configuración explícita para SQS
+            builder.Services.AddSingleton<IAmazonSQS>(sp =>
+            {
+                var config = new AmazonSQSConfig
+                {
+                    ServiceURL = builder.Configuration["AWS_ENDPOINT"],
+                    UseHttp = true
+                };
+
+                return new AmazonSQSClient(
+                    builder.Configuration["AWS_ACCESS_KEY_ID"],
+                    builder.Configuration["AWS_SECRET_ACCESS_KEY"],
+                    config
+                );
+            });
+
+            builder.Services.AddSingleton<IAmazonSimpleEmailService>(sp =>
+            {
+                var config = new AmazonSimpleEmailServiceConfig
+                {
+                    ServiceURL = builder.Configuration["AWS_ENDPOINT"],
+                    UseHttp = true
+                    // SES no necesita ForcePathStyle, solo el endpoint
+                };
+
+                return new AmazonSimpleEmailServiceClient(
+                    builder.Configuration["AWS_ACCESS_KEY_ID"],
+                    builder.Configuration["AWS_SECRET_ACCESS_KEY"],
+                    config
+                );
+            });
+
+            //builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
+            //builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
 
             builder.Services.AddDbContext<ApplicationDbContext>();
 

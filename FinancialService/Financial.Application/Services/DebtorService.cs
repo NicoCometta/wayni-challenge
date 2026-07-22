@@ -51,14 +51,14 @@ namespace Financial.Application.Services
 
         public Task<Debtor?> GetDebtorByCuilAsync(string cuil)
         {
-            var result = _unitOfWork.Repository<Debtor>().GetAll().FirstOrDefault(d => d.Cuil == cuil);
+            var result = _unitOfWork.Repository<Debtor>().GetAllAsync().Result.FirstOrDefault(d => d.Cuil == cuil);
 
             return Task.FromResult(result);
         }
 
         public Task<List<Debtor>> GetTopDebtorByAsync(int quantity)
         {
-            var result = _unitOfWork.Repository<Debtor>().GetAll()
+            var result = _unitOfWork.Repository<Debtor>().GetAllAsync().Result
                 .OrderByDescending(d => d.Amount)
                 .Take(quantity);
 
@@ -69,7 +69,7 @@ namespace Financial.Application.Services
         {
             foreach (var debtor in debtorList)
             {
-                var existingDebtor = _unitOfWork.Repository<Debtor>().GetAll().FirstOrDefault(d => d.Cuil == debtor.Cuil);
+                var existingDebtor = _unitOfWork.Repository<Debtor>().GetAllAsync().Result.FirstOrDefault(d => d.Cuil == debtor.Cuil);
                 if (existingDebtor != null)
                 {
                     existingDebtor.FinancialEntity = debtor.FinancialEntity;
@@ -79,7 +79,6 @@ namespace Financial.Application.Services
                 }
                 else
                 {
-                    // Add new debtor
                     base.Create(debtor);
                 }
             }

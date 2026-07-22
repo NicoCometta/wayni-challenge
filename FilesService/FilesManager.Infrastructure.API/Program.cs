@@ -1,5 +1,3 @@
-using Amazon.DynamoDBv2;
-using Amazon.DynamoDBv2.DataModel;
 using Amazon.S3;
 using Amazon.SQS;
 using FilesManager.Application.Adapters;
@@ -37,16 +35,49 @@ namespace FilesManager.Infrastructure.API
                 });
             });
 
+
+            var awsOptions = builder.Configuration.GetAWSOptions();
+
+            builder.Services.AddDefaultAWSOptions(awsOptions);
+
+            // Configuración explícita para S3
+            builder.Services.AddSingleton<IAmazonS3>(sp =>
+            {
+                var config = new AmazonS3Config
+                {
+                    ServiceURL = builder.Configuration["AWS_ENDPOINT"],
+                    UseHttp = true,
+                    ForcePathStyle = true
+                };
+
+                return new AmazonS3Client(
+                    builder.Configuration["AWS_ACCESS_KEY_ID"],
+                    builder.Configuration["AWS_SECRET_ACCESS_KEY"],
+                    config
+                );
+            });
+
+            // Configuración explícita para SQS
+            builder.Services.AddSingleton<IAmazonSQS>(sp =>
+            {
+                var config = new AmazonSQSConfig
+                {
+                    ServiceURL = builder.Configuration["AWS_ENDPOINT"],
+                    UseHttp = true
+                };
+
+                return new AmazonSQSClient(
+                    builder.Configuration["AWS_ACCESS_KEY_ID"],
+                    builder.Configuration["AWS_SECRET_ACCESS_KEY"],
+                    config
+                );
+            });
+
+            builder.Services.AddDefaultAWSOptions(awsOptions);
             builder.Services.AddAWSService<IAmazonS3>();
             builder.Services.AddAWSService<IAmazonSQS>();
-            builder.Services.AddAWSService<IAmazonDynamoDB>();
-
-            builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
-            builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
-            builder.Services.Configure<AwsS3Config>(builder.Configuration.GetSection("AwsS3Service"));
-
+            
             builder.Services.AddDbContext<ApplicationDbContext>();
-            builder.Services.AddScoped<IDynamoDBContext, DynamoDBContext>();
 
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
             builder.Services.AddScoped<IRepositoryAsync<File>, FilesRepository>();

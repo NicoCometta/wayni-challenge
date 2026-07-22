@@ -4,6 +4,7 @@ using Financial.Application.Adapters;
 using Financial.Application.Adapters.Configs;
 using Financial.Application.Services.Events;
 using Financial.Domain.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -15,13 +16,13 @@ namespace Financial.Infrastructure.ExternalServices
         private readonly ILogger<SQSFileUploadedEventsListener> _logger;
         private readonly IAmazonSQS _sqsClient;
         private readonly AwsSQSConfig _awsSQSConfig;
-        private readonly IDebtorService _debtorService;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IDebtorService debtorService, ILogger<SQSFileUploadedEventsListener> logger)
+        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IServiceScopeFactory scopeFactory, ILogger<SQSFileUploadedEventsListener> logger)
         {
             _sqsClient = amazonSQS;
             _awsSQSConfig = options.Value;
-            _debtorService = debtorService;
+            _scopeFactory = scopeFactory;
             _logger = logger;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -72,7 +73,13 @@ namespace Financial.Infrastructure.ExternalServices
                     return;
                 }
 
-                await _debtorService.ProcessFileUploadedEventAsync(fileUploadedEvent, stoppingToken);
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var debtorService = scope.ServiceProvider.GetRequiredService<IDebtorService>();
+
+                    await debtorService.ProcessFileUploadedEventAsync(fileUploadedEvent, stoppingToken);
+                }
+                
             }
             catch (Exception ex)
             {
