@@ -4,6 +4,7 @@ namespace FilesManager.Domain.Entities
 {
     public class File : IEntityBase
     {
+        public File() { }
         public File(IFormFile file, string userMail)
         {
             var id = Guid.NewGuid();

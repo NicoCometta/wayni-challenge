@@ -1,7 +1,7 @@
 ﻿using Financial.Domain.Entities;
 using Financial.Domain.Persistance;
 
-namespace Template.Domain.Services
+namespace Financial.Domain.Services
 {
     public class BaseService<TEntity> : IService<TEntity>
         where TEntity : IEntityBase

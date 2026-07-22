@@ -9,6 +9,7 @@ using Financial.Domain.Persistance;
 using Financial.Domain.Persistance.Repositories;
 using Financial.Domain.Services;
 using Financial.Infrastructure.ExternalServices;
+using Financial.Infrastructure.Persistance;
 using Financial.Infrastructure.Persistance.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
@@ -75,7 +76,6 @@ namespace Financial.Infrastructure.API
                 );
             });
 
-
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -99,6 +99,19 @@ namespace Financial.Infrastructure.API
             {
                 app.MapOpenApi();
             }
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var context = services.GetRequiredService<ApplicationDbContext>();
+
+                // Aplica migraciones automáticamente
+                context.Database.Migrate();
+
+                // Ejecuta el seeding
+                ApplicationDbContextSeed.SeedAsync(context).Wait();
+            }
+
             app.UseSwagger();
             app.UseSwaggerUI();
 

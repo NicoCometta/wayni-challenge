@@ -2,7 +2,6 @@
 using Financial.Domain.Persistance;
 using Financial.Domain.Services;
 using Microsoft.Extensions.Logging;
-using Template.Domain.Services;
 
 namespace Financial.Application.Services
 {

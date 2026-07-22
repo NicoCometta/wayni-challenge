@@ -7,6 +7,7 @@ using FilesManager.Domain.Persistance;
 using FilesManager.Domain.Persistance.Repositories;
 using FilesManager.Infrastructure.ExternalServices;
 using FilesManager.Infrastructure.Persistance.Repositories;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using File = FilesManager.Domain.Entities.File;
 
@@ -77,7 +78,8 @@ namespace FilesManager.Infrastructure.API
             builder.Services.AddAWSService<IAmazonS3>();
             builder.Services.AddAWSService<IAmazonSQS>();
             
-            builder.Services.AddDbContext<ApplicationDbContext>();
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
             builder.Services.AddScoped<IRepositoryAsync<File>, FilesRepository>();
