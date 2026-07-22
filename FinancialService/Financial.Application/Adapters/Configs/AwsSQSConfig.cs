@@ -2,6 +2,7 @@
 {
     public class AwsSQSConfig
     {
-        public string QueueUrl { get; set; } = string.Empty;
+        public string UploadedQueueName { get; set; } = string.Empty;
+        public string ProcessedQueueName { get; set; } = string.Empty;
     }
 }

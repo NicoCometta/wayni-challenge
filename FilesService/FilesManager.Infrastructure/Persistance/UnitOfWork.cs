@@ -11,8 +11,6 @@ namespace FilesManager.Infrastructure.Persistance
         private readonly DbContext _dbContext;
         private readonly Dictionary<Type, IRepository<IEntityBase>> _repositories = new Dictionary<Type, IRepository<IEntityBase>>();
 
-        public IRepository<File> Files { get; set; }
-        
         public UnitOfWork(ApplicationDbContext context, IRepository<File> fileRepository)
         {
             _dbContext = context;

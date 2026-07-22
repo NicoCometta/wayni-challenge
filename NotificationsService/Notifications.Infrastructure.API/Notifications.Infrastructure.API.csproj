@@ -10,7 +10,11 @@
     <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.0.100.5" />
     <PackageReference Include="AWSSDK.SimpleEmail" Version="4.0.100.5" />
     <PackageReference Include="AWSSDK.SQS" Version="4.0.100.5" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.2.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.2.3" />
   </ItemGroup>
 
   <ItemGroup>

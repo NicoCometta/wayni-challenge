@@ -10,17 +10,17 @@ using Microsoft.Extensions.Options;
 
 namespace Financial.Infrastructure.ExternalServices
 {
-    public class SQSEventsListener : BackgroundService, IEventsListener
+    public class SQSFileUploadedEventsListener : BackgroundService, IEventsListener
     {
-        private readonly ILogger<SQSEventsListener> _logger;
+        private readonly ILogger<SQSFileUploadedEventsListener> _logger;
         private readonly IAmazonSQS _sqsClient;
-        private readonly IOptions<AwsSQSConfig> _sqsSettings;
+        private readonly AwsSQSConfig _awsSQSConfig;
         private readonly IDebtorService _debtorService;
 
-        public SQSEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IDebtorService debtorService, ILogger<SQSEventsListener> logger)
+        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IDebtorService debtorService, ILogger<SQSFileUploadedEventsListener> logger)
         {
             _sqsClient = amazonSQS;
-            _sqsSettings = options;
+            _awsSQSConfig = options.Value;
             _debtorService = debtorService;
             _logger = logger;
         }
@@ -30,7 +30,7 @@ namespace Financial.Infrastructure.ExternalServices
             {
                 try
                 {
-                    var queueUrl = _sqsSettings.Value.QueueUrl;
+                    var queueUrl = await GetQueueUrlAsync();
                     var receiveMessageRequest = new Amazon.SQS.Model.ReceiveMessageRequest
                     {
                         QueueUrl = queueUrl,
@@ -79,6 +79,12 @@ namespace Financial.Infrastructure.ExternalServices
                 _logger.LogError(ex, $"Error processing message: {message.MessageId}");
                 throw;
             }
+        }
+
+        private async Task<string> GetQueueUrlAsync()
+        {
+            var response = await _sqsClient.GetQueueUrlAsync(_awsSQSConfig.UploadedQueueName);
+            return response.QueueUrl;
         }
     }
 }

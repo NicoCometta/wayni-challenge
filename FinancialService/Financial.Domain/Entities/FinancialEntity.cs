@@ -1,10 +1,16 @@
-﻿namespace Financial.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Financial.Domain.Entities
 {
     public class FinancialEntity : IEntityBase
     {
+        [Key]
         public Guid Id { get; set; }
+
+        [Required]
         public string Name { get; set; } = string.Empty;
+
+        [Required]
         public string Code { get; set; } = string.Empty;
-        public virtual List<Debtor> Debtors { get; set; } = new();
     }
 }

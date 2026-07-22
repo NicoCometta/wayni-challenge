@@ -1,11 +1,15 @@
 using Amazon.S3;
 using Amazon.SQS;
+using FilesManager.Application.Adapters;
+using Financial.Application.Adapters;
 using Financial.Application.Adapters.Configs;
 using Financial.Domain.Entities;
 using Financial.Domain.Persistance;
 using Financial.Domain.Persistance.Repositories;
+using Financial.Infrastructure.ExternalServices;
 using Financial.Infrastructure.Persistance.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 namespace Financial.Infrastructure.API
 {
@@ -21,6 +25,17 @@ namespace Financial.Infrastructure.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Financial API",
+                    Version = "v1",
+                    Description = "Documentación automática de la API"
+                });
+            });
+
             builder.Services.AddAWSService<IAmazonS3>();
             builder.Services.AddAWSService<IAmazonSQS>();
 
@@ -35,6 +50,11 @@ namespace Financial.Infrastructure.API
             builder.Services.AddScoped<IRepositoryAsync<Debtor>, DebtorRepository>();
             builder.Services.AddScoped<IRepositoryAsync<FinancialEntity>, FinancialEntityRepository>();
 
+            builder.Services.AddScoped<ICloudStorageService, S3StorageService>();
+            builder.Services.AddScoped<IEventsPublisher, SQSMessagesService>();
+
+            builder.Services.AddHostedService<SQSFileUploadedEventsListener>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -42,6 +62,8 @@ namespace Financial.Infrastructure.API
             {
                 app.MapOpenApi();
             }
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
             app.UseHttpsRedirection();
 

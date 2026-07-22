@@ -1,4 +1,3 @@
-using Amazon;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.S3;
@@ -8,9 +7,9 @@ using FilesManager.Application.Adapters.Configs;
 using FilesManager.Application.Services;
 using FilesManager.Domain.Persistance;
 using FilesManager.Domain.Persistance.Repositories;
-using FilesManager.Domain.Services;
 using FilesManager.Infrastructure.ExternalServices;
 using FilesManager.Infrastructure.Persistance.Repositories;
+using Microsoft.OpenApi;
 using File = FilesManager.Domain.Entities.File;
 
 namespace FilesManager.Infrastructure.API
@@ -27,10 +26,20 @@ namespace FilesManager.Infrastructure.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Files Manager API",
+                    Version = "v1",
+                    Description = "Documentación automática de la API"
+                });
+            });
+
             builder.Services.AddAWSService<IAmazonS3>();
             builder.Services.AddAWSService<IAmazonSQS>();
             builder.Services.AddAWSService<IAmazonDynamoDB>();
-            //builder.Services.AddAWSService<IAmazonSimpleEmailService>();
 
             builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
             builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
@@ -40,8 +49,9 @@ namespace FilesManager.Infrastructure.API
             builder.Services.AddScoped<IDynamoDBContext, DynamoDBContext>();
 
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
-            builder.Services.AddScoped<IFilesService, FilesService>();
             builder.Services.AddScoped<IRepositoryAsync<File>, FilesRepository>();
+
+            builder.Services.AddScoped<IFilesService, FilesService>();
             builder.Services.AddScoped<ICloudStorageService, S3StorageService>();
             builder.Services.AddScoped<IEventsPublisher, SQSMessagesService>();
 
@@ -52,6 +62,9 @@ namespace FilesManager.Infrastructure.API
             {
                 app.MapOpenApi();
             }
+            app.UseSwagger();
+            app.UseSwaggerUI();
+
 
             app.UseHttpsRedirection();
 

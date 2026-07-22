@@ -1,6 +1,6 @@
 @Notifications.Infrastructure.API_HostAddress = http://localhost:5249
 
-GET {{Notifications.Infrastructure.API_HostAddress}}/example/
+GET {{Notifications.Infrastructure.API_HostAddress}}/notifications/
 Accept: application/json
 
 ###
