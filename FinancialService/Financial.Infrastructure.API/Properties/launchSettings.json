@@ -14,24 +14,25 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "https://localhost:7075;http://localhost:5249",
+      "applicationUrl": "https://localhost:7085;http://localhost:5259",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "AWS_PROFILE": "admin",
         "AWS_REGION": "us-east-1",
         "AWS_ACCESS_KEY_ID": "test",
         "AWS_SECRET_ACCESS_KEY": "test",
-        "AWS_ENDPOINT": "http://localstack:4566",
+        "AWS_ENDPOINT": "http://localhost:4566",
         "S3_FORCE_PATH_STYLE": "true",
-        "S3_BUCKET":"file-service-bucket",
-        "SQS_QUEUE_FILE_UPLOADED":"file-uploaded-queue",
-        "SQS_QUEUE_FILE_PROCESSED":"file-processed-queue",
-        "SES_EMAIL":"no-reply@example.com",
-        "POSTGRES_DB":"wayni",
-        "POSTGRES_USER":"wayni",
-        "POSTGRES_PASSWORD":"wayni",
-        "POSTGRES_HOST":"postgres",
-        "POSTGRES_PORT":"5432"
+        "S3_BUCKET": "file-service-bucket",
+        "SQS_QUEUE_FILE_UPLOADED": "file-uploaded-queue",
+        "SQS_QUEUE_FILE_PROCESSED": "file-processed-queue",
+        "SES_EMAIL": "nico_cometta@hotmail.com",
+        "POSTGRES_DB": "financial-wayni",
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "Miki_0709!",
+        "POSTGRES_HOST": "postgres",
+        "POSTGRES_PORT": "5432",
+        "CONNECTION_STRING": "Host=localhost;Port=5432;Database=financial-wayni;Username=postgres;Password=Miki_0709!"
       }
     }
   }

@@ -4,6 +4,7 @@ using Financial.Application.Adapters;
 using Financial.Application.Adapters.Configs;
 using Financial.Application.Services.Events;
 using Financial.Domain.Events;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace Financial.Infrastructure.ExternalServices
@@ -11,12 +12,12 @@ namespace Financial.Infrastructure.ExternalServices
     public class SQSMessagesService : IEventsPublisher
     {
         private readonly IAmazonSQS _sqsClient;
-        private readonly AwsSQSConfig _awsSQSConfig;
+        private readonly IConfiguration _configurations;
 
-        public SQSMessagesService(IAmazonSQS sqsClient, IOptions<AwsSQSConfig> configurations)
+        public SQSMessagesService(IAmazonSQS sqsClient, IConfiguration configurations)
         {
             _sqsClient = sqsClient;
-            _awsSQSConfig = configurations.Value;
+            _configurations = configurations;
         }
 
         public async Task PublishAsync(IEvent @event)
@@ -37,12 +38,17 @@ namespace Financial.Infrastructure.ExternalServices
         {
             var queueName = @event switch
             {
-                FileUploadedEvent => _awsSQSConfig.UploadedQueueName,
-                ProcessedFileEvent => _awsSQSConfig.ProcessedQueueName,
+                FileUploadedEvent => _configurations[EnvironmentVariables.SqsQueueFileUploaded],
+                ProcessedFileEvent => _configurations[EnvironmentVariables.SqsQueueFileProcessed],
                 _ => throw new ArgumentException($"Unsupported event type: {@event.GetType().Name}")
             };
 
             var response = await _sqsClient.GetQueueUrlAsync(queueName);
+            if (response.HttpStatusCode != System.Net.HttpStatusCode.OK)
+            {
+                throw new Exception($"Failed to get queue URL for {queueName}. Status code: {response.HttpStatusCode}");
+            }
+
             return response.QueueUrl;
         }
     }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Notifications.Application.Adapters;
+using Notifications.Application.Adapters.Configs;
 using Notifications.Application.Services.Events;
 using Notifications.Domain.Services;
 
@@ -43,7 +44,7 @@ namespace Notifications.Infrastructure.ExternalServices
                         {
                             await ProcessMessageAsync(message, stoppingToken);
 
-                            await DeleteMessageAsync(stoppingToken, queueUrl, message);
+                            await DeleteMessageAsync(queueUrl, message, stoppingToken);
                         }
                     }
                 }
@@ -85,14 +86,14 @@ namespace Notifications.Infrastructure.ExternalServices
 
         private async Task<string> GetQueueUrlAsync()
         {
-            var queueName = _configuration["SQS_QUEUE_FILE_PROCESSED"];
+            var queueName = _configuration[EnvironmentVariables.SqsQueueFileProcessed];
 
             if (queueName == null || queueName.Trim() == string.Empty)
             {
                 throw new ArgumentException("The processed queue name is null or empty.");
             }
 
-            _logger.LogInformation($"Retrieving SQS queue URL for queue: {_configuration["SQS_QUEUE_FILE_PROCESSED"]}");
+            _logger.LogInformation($"Retrieving SQS queue URL for queue: {_configuration[EnvironmentVariables.SqsQueueFileProcessed]}");
             var response = await _sqsClient.GetQueueUrlAsync(queueName);
             _logger.LogInformation($"Retrieved SQS queue URL: {response.QueueUrl}");
             return response.QueueUrl;
@@ -110,7 +111,7 @@ namespace Notifications.Infrastructure.ExternalServices
             return await _sqsClient.ReceiveMessageAsync(receiveMessageRequest, stoppingToken).ConfigureAwait(false);
         }
 
-        private async Task DeleteMessageAsync(CancellationToken stoppingToken, string queueUrl, Message message)
+        private async Task DeleteMessageAsync(string queueUrl, Message message, CancellationToken stoppingToken)
         {
             var deleteMessageRequest = new Amazon.SQS.Model.DeleteMessageRequest
             {

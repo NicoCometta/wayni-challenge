@@ -1,4 +1,5 @@
 using FilesManager.Application.Adapters;
+using FilesManager.Application.Adapters.Configs;
 using FilesManager.Application.Services;
 using FilesManager.Domain.Persistance;
 using FilesManager.Domain.Persistance.Repositories;
@@ -17,7 +18,7 @@ namespace FilesManager.Infrastructure.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            var connectionString = builder.Configuration["CONNECTION_STRING"];
+            var connectionString = builder.Configuration[EnvironmentVariables.ConnectionString];
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql(connectionString));
@@ -48,11 +49,19 @@ namespace FilesManager.Infrastructure.API
 
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                db.Database.Migrate();
+            }
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
             }
+            app.UseExceptionHandling();
+
             app.UseSwagger();
             app.UseSwaggerUI();
 

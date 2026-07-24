@@ -24,10 +24,6 @@ namespace Notifications.Infrastructure.API
 
             builder.ConfigureAws();
 
-            builder.Services.Configure<AwsConfig>(builder.Configuration.GetSection("AwsConfigurations"));
-            builder.Services.Configure<AwsSQSConfig>(builder.Configuration.GetSection("AwsSQSService"));
-            //builder.Services.Configure<AwsS3Config>(builder.Configuration.GetSection("AwsS3Service"));
-
             builder.Services.AddScoped<IUnitOfWork<ApplicationDbContext>, Persistance.UnitOfWork>();
             builder.Services.AddScoped<IRepositoryAsync<Notification>, NotificationsRepository>();
             builder.Services.AddScoped<INotificationsService, NotificationsService>();
@@ -56,6 +52,8 @@ namespace Notifications.Infrastructure.API
             {
                 app.MapOpenApi();
             }
+            app.UseExceptionHandling();
+
             app.UseSwagger();
             app.UseSwaggerUI();
 

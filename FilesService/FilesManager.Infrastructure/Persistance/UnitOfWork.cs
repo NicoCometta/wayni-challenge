@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Amazon.Runtime.Internal.Transform;
 using FilesManager.Domain.Entities;
 using FilesManager.Domain.Persistance;
 using FilesManager.Domain.Persistance.Repositories;
+using Microsoft.EntityFrameworkCore;
 using File = FilesManager.Domain.Entities.File;
 
 namespace FilesManager.Infrastructure.Persistance
@@ -9,11 +10,12 @@ namespace FilesManager.Infrastructure.Persistance
     public class UnitOfWork : IUnitOfWork<ApplicationDbContext>, IDisposable
     {
         private readonly DbContext _dbContext;
-        private readonly Dictionary<Type, IRepositoryAsync<IEntityBase>> _repositories = new Dictionary<Type, IRepositoryAsync<IEntityBase>>();
+        private readonly Dictionary<Type, object> _repositories;
 
         public UnitOfWork(ApplicationDbContext context, IRepositoryAsync<File> fileRepository)
         {
             _dbContext = context;
+            _repositories = new Dictionary<Type, object>();
             AddToDictionary<File>(fileRepository);
         }
 
@@ -46,7 +48,11 @@ namespace FilesManager.Infrastructure.Persistance
         private void AddToDictionary<TEntity>(IRepositoryAsync<TEntity> repository) where TEntity : IEntityBase
         {
             var type = typeof(TEntity);
-            _repositories[type] = repository as IRepositoryAsync<IEntityBase> ?? throw new InvalidOperationException($"The repository for type {type.Name} could not be added.");
+            
+            if (!_repositories.ContainsKey(type))
+            {
+                _repositories.Add(type, repository);
+            }
         }
 
     }

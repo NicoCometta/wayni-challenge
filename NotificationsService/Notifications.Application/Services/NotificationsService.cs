@@ -1,7 +1,7 @@
 ﻿using Amazon.SimpleEmail;
 using Amazon.SimpleEmail.Model;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Notifications.Application.Adapters.Configs;
 using Notifications.Application.DTOs;
 using Notifications.Application.Services.Events;
@@ -16,17 +16,17 @@ namespace Notifications.Application.Services
     public class NotificationsService : BaseService<Notification>, INotificationsService
     {
         private readonly IAmazonSimpleEmailService _sesClient;
-        private readonly AwsSESConfig _sesSettings;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<NotificationsService> _logger;
 
         public NotificationsService(IUnitOfWork<ApplicationDbContext> unitOfWork, 
             IAmazonSimpleEmailService amazonSimpleEmailService, 
-            IOptions<AwsSESConfig> options,
+            IConfiguration configuration,
             ILogger<NotificationsService> logger)
             : base(unitOfWork)
         {
             _sesClient = amazonSimpleEmailService;
-            _sesSettings = options.Value;
+            _configuration = configuration;
             _logger = logger;
         }
 
@@ -38,13 +38,17 @@ namespace Notifications.Application.Services
                 throw new ArgumentException("Invalid event type", nameof(processedFileEvent));
             }
 
+            var sesEmail = _configuration[EnvironmentVariables.SesEmail];
+            if (sesEmail == null)
+                throw new InvalidOperationException("SES email is not configured.");
+
             _logger.LogInformation($"Preparing to send email for file {@event.FileName} to {@event.UserMail}.");
             var sendRequest = new Amazon.SimpleEmail.Model.SendEmailRequest
             {
-                Source = _sesSettings.SenderEmail,
+                Source = sesEmail,
                 Destination = new Amazon.SimpleEmail.Model.Destination
                 {
-                    ToAddresses = new List<string> { _sesSettings.RecipientEmail, @event.UserMail }
+                    ToAddresses = new List<string> { sesEmail, @event.UserMail }
                 },
                 Message = new Amazon.SimpleEmail.Model.Message
                 {
