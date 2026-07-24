@@ -5,6 +5,7 @@ services:
     image: localstack/localstack:1.4
     ports:
       - "4566:4566"
+      - "4571:4571"
     environment:
       - SERVICES=s3,sqs,ses
       - DEBUG=1
@@ -52,8 +53,8 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - AWS_FORCE_PATH_STYLE=${AWS_FORCE_PATH_STYLE}
       - S3_BUCKET=${S3_BUCKET}
-      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE}
       - SQS_QUEUE_FILE_UPLOADED=${SQS_QUEUE_FILE_UPLOADED}
       - CONNECTION_STRING=${FILE_MANAGER_CONNECTION_STRING}
  
@@ -75,8 +76,8 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_ENDPOINT=${AWS_ENDPOINT}
+      - AWS_FORCE_PATH_STYLE=${AWS_FORCE_PATH_STYLE}
       - S3_BUCKET=${S3_BUCKET}
-      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE}
       - SQS_QUEUE_FILE_UPLOADED=${SQS_QUEUE_FILE_UPLOADED}
       - SQS_QUEUE_FILE_PROCESSED=${SQS_QUEUE_FILE_PROCESSED}
       - CONNECTION_STRING=${FINANCIAL_CONNECTION_STRING}
@@ -103,6 +104,8 @@ services:
       - "5002:5002"
     depends_on:
       localstack:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
 volumes:
