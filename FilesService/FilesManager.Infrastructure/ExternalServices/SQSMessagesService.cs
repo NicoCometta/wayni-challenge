@@ -3,22 +3,24 @@ using FilesManager.Application.Adapters;
 using FilesManager.Application.Adapters.Configs;
 using FilesManager.Application.Services.Events;
 using FilesManager.Domain.Events;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace FilesManager.Infrastructure.ExternalServices
 {
     public class SQSMessagesService : IEventsPublisher
     {
         private readonly IAmazonSQS _sqsClient;
-        private readonly AwsSQSConfig _awsSQSConfig;
         private readonly ILogger<SQSMessagesService> _logger;
+        private readonly IConfiguration _configuration;
 
-        public SQSMessagesService(IAmazonSQS sqsClient, IOptions<AwsSQSConfig> awsSQSConfig, ILogger<SQSMessagesService> logger)
+        public SQSMessagesService(IAmazonSQS sqsClient,
+            ILogger<SQSMessagesService> logger,
+            IConfiguration configuration)
         {
             _sqsClient = sqsClient;
-            _awsSQSConfig = awsSQSConfig.Value;
             _logger = logger;
+            _configuration = configuration;
         }
 
         public async Task PublishAsync(IEvent @event)
@@ -31,10 +33,18 @@ namespace FilesManager.Infrastructure.ExternalServices
                 var sendMessageRequest = new Amazon.SQS.Model.SendMessageRequest
                 {
                     QueueUrl = queueUrl,
-                    MessageBody = eventData
+                    MessageBody = eventData,
+                    MessageAttributes = new Dictionary<string, Amazon.SQS.Model.MessageAttributeValue>
+                    {
+                        { "EventType", new Amazon.SQS.Model.MessageAttributeValue { DataType = "String", StringValue = @event.GetType().Name } }
+                    }
                 };
 
-                await _sqsClient.SendMessageAsync(sendMessageRequest);
+                var response = await _sqsClient.SendMessageAsync(sendMessageRequest);
+                if (response.HttpStatusCode != System.Net.HttpStatusCode.OK)
+                {
+                    throw new InvalidOperationException($"Failed to send message to SQS: {response.HttpStatusCode}");
+                }
             }
             catch (Exception ex)
             {
@@ -49,7 +59,7 @@ namespace FilesManager.Infrastructure.ExternalServices
             var queueName = string.Empty;
             if (@event is FileUploadedEvent)
             {
-                queueName = _awsSQSConfig.UploadedQueueName;
+                queueName = _configuration[EnvironmentVariables.SqsQueueFileUploaded];
             }
             else
             {

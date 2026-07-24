@@ -1,13 +1,12 @@
 ﻿using Amazon.SQS;
 using Amazon.SQS.Model;
 using Financial.Application.Adapters;
-using Financial.Application.Adapters.Configs;
 using Financial.Application.Services.Events;
 using Financial.Domain.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Financial.Infrastructure.ExternalServices
 {
@@ -15,16 +14,20 @@ namespace Financial.Infrastructure.ExternalServices
     {
         private readonly ILogger<SQSFileUploadedEventsListener> _logger;
         private readonly IAmazonSQS _sqsClient;
-        private readonly AwsSQSConfig _awsSQSConfig;
+        private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory _scopeFactory;
 
-        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS, IOptions<AwsSQSConfig> options, IServiceScopeFactory scopeFactory, ILogger<SQSFileUploadedEventsListener> logger)
+        public SQSFileUploadedEventsListener(IAmazonSQS amazonSQS,
+            IConfiguration configuration,
+            IServiceScopeFactory scopeFactory, 
+            ILogger<SQSFileUploadedEventsListener> logger)
         {
             _sqsClient = amazonSQS;
-            _awsSQSConfig = options.Value;
+            _configuration = configuration;
             _scopeFactory = scopeFactory;
             _logger = logger;
         }
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
@@ -32,30 +35,21 @@ namespace Financial.Infrastructure.ExternalServices
                 try
                 {
                     var queueUrl = await GetQueueUrlAsync();
-                    var receiveMessageRequest = new Amazon.SQS.Model.ReceiveMessageRequest
+                    var receiveMessageResponse = await ReceiveMessageAsync(queueUrl, stoppingToken);
+                    if (ThereAreMessageToProcess(receiveMessageResponse))
                     {
-                        QueueUrl = queueUrl,
-                        MaxNumberOfMessages = 10,
-                        WaitTimeSeconds = 20
-                    };
-                    var receiveMessageResponse = _sqsClient.ReceiveMessageAsync(receiveMessageRequest, stoppingToken).Result;
-                    foreach (var message in receiveMessageResponse.Messages)
-                    {
-                        await ProcessMessageAsync(message, stoppingToken);
-
-                        // Delete the message from the queue after processing
-                        var deleteMessageRequest = new Amazon.SQS.Model.DeleteMessageRequest
+                        foreach (var message in receiveMessageResponse.Messages)
                         {
-                            QueueUrl = queueUrl,
-                            ReceiptHandle = message.ReceiptHandle
-                        };
-                        _sqsClient.DeleteMessageAsync(deleteMessageRequest, stoppingToken).Wait();
+                            await ProcessMessageAsync(message, stoppingToken);
+
+                            await DeleteMessageAsync(message, queueUrl, stoppingToken);
+                        }
                     }
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error while processing SQS messages.");
-                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken); // Wait before retrying
+                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
                 }
             }
         }
@@ -88,10 +82,40 @@ namespace Financial.Infrastructure.ExternalServices
             }
         }
 
+        private async Task<ReceiveMessageResponse> ReceiveMessageAsync(string queueUrl, CancellationToken stoppingToken)
+        {
+            var receiveMessageRequest = new Amazon.SQS.Model.ReceiveMessageRequest
+            {
+                QueueUrl = queueUrl,
+                MaxNumberOfMessages = 10,
+                WaitTimeSeconds = 20
+            };
+
+            return await _sqsClient.ReceiveMessageAsync(receiveMessageRequest, stoppingToken);
+        }
+
         private async Task<string> GetQueueUrlAsync()
         {
-            var response = await _sqsClient.GetQueueUrlAsync(_awsSQSConfig.UploadedQueueName);
+            var response = await _sqsClient.GetQueueUrlAsync(_configuration["SQS_QUEUE_FILE_UPLOADED"]);
             return response.QueueUrl;
+        }
+
+        private async Task DeleteMessageAsync(Message message, string queueUrl, CancellationToken stoppingToken)
+        {
+            var deleteMessageRequest = new Amazon.SQS.Model.DeleteMessageRequest
+            {
+                QueueUrl = queueUrl,
+                ReceiptHandle = message.ReceiptHandle
+            };
+
+            await _sqsClient.DeleteMessageAsync(deleteMessageRequest, stoppingToken).ConfigureAwait(false);
+        }
+
+        private bool ThereAreMessageToProcess(ReceiveMessageResponse receiveMessageResponse)
+        {
+            return receiveMessageResponse.HttpStatusCode == System.Net.HttpStatusCode.OK
+                && receiveMessageResponse.Messages != null
+                && receiveMessageResponse.Messages.Any();
         }
     }
 }
